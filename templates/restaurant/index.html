@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{RESTAURANT_NAME}} - Fine Dining</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-[#FDFBF7] text-gray-800">
+    <!-- Navbar -->
+    <nav class="absolute w-full z-10 py-6 px-4 md:px-12 flex justify-between items-center bg-transparent">
+        <a href="#"
+            class="text-2xl font-bold tracking-widest text-[#C2A77D] hover:text-[#A88B60] transition-colors">{{RESTAURANT_NAME}}</a>
+        <div class="hidden md:flex space-x-8 text-white text-sm tracking-widest uppercase items-center">
+            <a href="menu.html" class="hover:text-[#C2A77D] transition-colors">Menu</a>
+            <a href="#about" class="hover:text-[#C2A77D] transition-colors">About</a>
+            <a href="contact.html"
+                class="px-6 py-2 border border-[#C2A77D] text-[#C2A77D] hover:bg-[#C2A77D] hover:text-white transition-all">Book
+                a Table</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="h-screen relative flex items-center justify-center text-center px-4">
+        <div class="absolute inset-0 bg-black/60 z-0"></div>
+        <img src="https://images.unsplash.com/photo-1544148103-0773bf10d330?q=80&w=2670&auto=format&fit=crop"
+            class="absolute inset-0 w-full h-full object-cover -z-10" alt="Restaurant Background">
+
+        <div class="relative z-10 max-w-4xl mx-auto">
+            <span
+                class="block text-[#C2A77D] text-lg md:text-xl tracking-[0.2em] uppercase mb-4">{{TAGLINE_SMALL}}</span>
+            <h1 class="text-5xl md:text-8xl text-white mb-8 italic">{{HERO_TITLE}}</h1>
+            <p class="text-white/80 max-w-lg mx-auto mb-10 text-lg leading-relaxed">{{HERO_DESCRIPTION}}</p>
+            <a href="menu.html"
+                class="inline-block px-10 py-4 bg-[#C2A77D] text-white font-bold tracking-widest uppercase hover:bg-[#A88B60] transition-colors">View
+                Menu</a>
+        </div>
+    </section>
+
+    <!-- Popular Dishes -->
+    <section class="py-24 px-4 bg-white">
+        <div class="max-w-6xl mx-auto text-center mb-16">
+            <span class="text-[#C2A77D] font-bold tracking-widest uppercase text-sm">Our Specialties</span>
+            <h2 class="text-4xl md:text-5xl mt-2 mb-6">Popular Dishes</h2>
+            <div class="w-24 h-1 bg-[#C2A77D] mx-auto"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-6xl mx-auto">
+            <!-- Dish 1 -->
+            <div class="group cursor-pointer">
+                <div class="overflow-hidden rounded-lg mb-6 h-64">
+                    <img src="https://images.unsplash.com/photo-1600891965053-566b449b7364?q=80&w=2752&auto=format&fit=crop"
+                        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                        alt="Dish 1">
+                </div>
+                <h3 class="text-2xl mb-2 group-hover:text-[#C2A77D] transition-colors">{{DISH_1_NAME}}</h3>
+                <p class="text-gray-500 mb-2">{{DISH_1_DESC}}</p>
+                <div class="text-[#C2A77D] font-bold text-lg">{{DISH_1_PRICE}}</div>
+            </div>
+            <!-- Dish 2 -->
+            <div class="group cursor-pointer">
+                <div class="overflow-hidden rounded-lg mb-6 h-64">
+                    <img src="https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?q=80&w=2670&auto=format&fit=crop"
+                        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                        alt="Dish 2">
+                </div>
+                <h3 class="text-2xl mb-2 group-hover:text-[#C2A77D] transition-colors">{{DISH_2_NAME}}</h3>
+                <p class="text-gray-500 mb-2">{{DISH_2_DESC}}</p>
+                <div class="text-[#C2A77D] font-bold text-lg">{{DISH_2_PRICE}}</div>
+            </div>
+            <!-- Dish 3 -->
+            <div class="group cursor-pointer">
+                <div class="overflow-hidden rounded-lg mb-6 h-64">
+                    <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=2574&auto=format&fit=crop"
+                        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                        alt="Dish 3">
+                </div>
+                <h3 class="text-2xl mb-2 group-hover:text-[#C2A77D] transition-colors">{{DISH_3_NAME}}</h3>
+                <p class="text-gray-500 mb-2">{{DISH_3_DESC}}</p>
+                <div class="text-[#C2A77D] font-bold text-lg">{{DISH_3_PRICE}}</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map & Hours -->
+    <section class="bg-[#1a1a1a] text-white py-24">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+            <div class="text-center md:text-left">
+                <h2 class="text-4xl mb-8">Opening Hours</h2>
+                <div class="space-y-4 text-lg text-gray-400">
+                    <div class="flex justify-between border-b border-white/10 pb-4 max-w-sm">
+                        <span>Mon - Fri</span>
+                        <span>5pm - 11pm</span>
+                    </div>
+                    <div class="flex justify-between border-b border-white/10 pb-4 max-w-sm">
+                        <span>Sat - Sun</span>
+                        <span>4pm - 12am</span>
+                    </div>
+                </div>
+                <h3 class="text-2xl mt-12 mb-4">Location</h3>
+                <p class="text-gray-400 mb-8">{{ADDRESS}}</p>
+                <a href="contact.html"
+                    class="inline-block px-8 py-3 bg-white text-black font-bold uppercase tracking-widest hover:bg-[#C2A77D] hover:text-white transition-colors">Reserve
+                    Now</a>
+            </div>
+            <div class="h-[400px] w-full bg-gray-800 rounded-lg overflow-hidden">
+                <!-- Placeholder for map -->
+                <div
+                    class="w-full h-full bg-[url('https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=2674&auto=format&fit=crop')] bg-cover bg-center grayscale opacity-50">
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+
+</html>

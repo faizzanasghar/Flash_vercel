@@ -1,8 +1,11 @@
-import NextAuth from "next-auth"
-import { authConfig } from "@/auth.config"
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 
-export default NextAuth(authConfig).auth
+// Allow all routes without authentication
+export function middleware(request: NextRequest) {
+    return NextResponse.next();
+}
 
 export const config = {
-    matcher: ['/((?!api|_next/static|_next/image|.*\\.png$).*)'],
-}
+    matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+};

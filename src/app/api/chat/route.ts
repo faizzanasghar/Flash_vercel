@@ -1,115 +1,70 @@
-import { streamText, tool } from 'ai';
+import { streamText, stepCountIs } from 'ai';
 import { google } from '@ai-sdk/google';
 import { z } from 'zod';
-import { db } from '@/lib/db';
-import { auth } from '@/auth';
 import { NextResponse } from 'next/server';
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
-    const { messages, files, chatId } = await req.json();
-    const session = await auth();
+    try {
+        const { messages, files } = await req.json();
 
-    // transform session.user.email to userId unique lookup
-    const userEmail = session?.user?.email;
-    let userId: string | undefined;
+        // Create a context string from current files
+        const fileContext = Object.entries(files || {}).map(([path, file]: [string, any]) => {
+            return `--- ${path} ---\n${file.code}\n`;
+        }).join('\n');
 
-    if (userEmail) {
-        const user = await db.user.findUnique({ where: { email: userEmail } });
-        userId = user?.id;
-    }
+        const result = streamText({
+            model: google('gemini-2.0-flash'),
+            system: `You are FLASH, an expert Frontend Web Developer and UI Designer.
 
-    if (!userId) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+GOAL:
+Help the user build and modify a beautiful HTML/CSS/JS website.
+You have access to the current file structure and content.
 
-    // Create a context string from current files
-    const fileContext = Object.entries(files || {}).map(([path, file]: [string, any]) => {
-        return `--- ${path} ---\n${file.code}\n`;
-    }).join('\n');
+TOOLS:
+You have a 'generate_file' tool. Use it to Create or Update files.
+ALWAYS use the generate_file tool to write code. Do NOT just write code blocks in the chat.
 
-    // Create Chat if it doesn't exist, or get existing
-    let activeChatId = chatId;
-    if (!activeChatId) {
-        const title = messages[0]?.content.slice(0, 50) || 'New Chat';
-        const newChat = await db.chat.create({
-            data: {
-                userId,
-                title
-            }
+CRITICAL RULES:
+1. Generate COMPLETE, SELF-CONTAINED HTML files with embedded CSS and JS.
+2. Use modern, visually stunning designs with gradients, shadows, and animations.
+3. Always use <meta charset="UTF-8"> and <meta name="viewport" ...>.
+4. Use Google Fonts CDN links for beautiful typography.
+5. Make every website BEAUTIFUL and PROFESSIONAL — no plain HTML.
+6. The primary file to create/update is usually "index.html".
+7. After generating files, give the user a brief 1-2 sentence summary of what you built.
+
+STYLE GUIDELINES:
+- Use dark themes with vibrant accent colors (cyan, purple, blue gradients)
+- Smooth CSS animations and hover effects
+- Modern layout: flexbox/grid
+- Responsive mobile-first design
+
+CURRENT FILES CONTEXT:
+${fileContext || 'No files yet — this is a fresh project.'}
+`,
+            messages,
+            tools: {
+                generate_file: {
+                    type: 'function' as const,
+                    description: 'Create or update a file with the given content. Always use this to write code.',
+                    parameters: z.object({
+                        path: z.string().describe('The file path, e.g., "index.html" or "styles.css"'),
+                        content: z.string().describe('The complete content of the file'),
+                    }),
+                    execute: undefined,
+                } as any,
+            },
+            stopWhen: stepCountIs(3),
         });
-        activeChatId = newChat.id;
+
+        return result.toUIMessageStreamResponse();
+    } catch (error: any) {
+        console.error('Chat API error:', error);
+        return NextResponse.json(
+            { error: error.message || 'Failed to process request' },
+            { status: 500 }
+        );
     }
-
-    // Save User Message
-    const lastMessage = messages[messages.length - 1];
-    if (lastMessage.role === 'user') {
-        await db.message.create({
-            data: {
-                chatId: activeChatId,
-                role: 'user',
-                content: lastMessage.content
-            }
-        });
-    }
-
-    const result = streamText({
-        model: google('gemini-1.5-flash'),
-        system: `You are an expert Frontend React Engineer and UI Designer named FLASH.
-        
-        GOAL:
-        Help the user build and modify a React application.
-        You have access to the current file structure and content.
-        
-        TOOLS:
-        You have a 'generate_file' tool. Use it to Create or Update files.
-        ALWAYS use the tool to write code. DO NOT just write code blocks in the chat.
-        
-        RULES:
-        1.  Use 'export default function App()'.
-        2.  Use standard HTML tags (div, button, input) styled with Tailwind.
-        3.  Make it BEAUTIFUL. Use gradients, rounded corners, shadows, and spacing.
-        4.  When creating a new component, also create/update the necessary imports in other files if needed.
-        
-        CURRENT FILES CONTEXT:
-        ${fileContext}
-        `,
-        messages,
-        tools: {
-            generate_file: tool({
-                description: 'Create or update a file',
-                parameters: z.object({
-                    path: z.string().describe('The path to the file, e.g., /components/Button.tsx'),
-                    content: z.string().describe('The full content of the file'),
-                }),
-                execute: async ({ path, content }: { path: string, content: string }) => {
-                    // Save generated file to DB
-                    await db.generatedFile.create({
-                        data: {
-                            chatId: activeChatId,
-                            path,
-                            content
-                        }
-                    });
-                    return { path, content, status: 'success' };
-                },
-            }),
-        },
-        async onFinish({ text, toolCalls, toolResults, usage, finishReason }) {
-            // Save Assistant Message
-            await db.message.create({
-                data: {
-                    chatId: activeChatId,
-                    role: 'assistant',
-                    content: text
-                }
-            });
-        },
-    });
-
-    // @ts-ignore
-    const response = result.toDataStreamResponse();
-    response.headers.set('X-Chat-Id', activeChatId);
-    return response;
 }

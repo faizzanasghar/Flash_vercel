@@ -5,17 +5,8 @@ export const authConfig = {
         signIn: '/login',
     },
     callbacks: {
-        authorized({ auth, request: nextUrl }) {
-            const isLoggedIn = !!auth?.user
-            const isOnDashboard = nextUrl.nextUrl.pathname.startsWith('/api/chat') || nextUrl.nextUrl.pathname.startsWith('/api/chats')
-            const isLoginPage = nextUrl.nextUrl.pathname.startsWith('/login') || nextUrl.nextUrl.pathname.startsWith('/register')
-
-            if (isOnDashboard) {
-                if (isLoggedIn) return true
-                return false // Redirect unauthenticated users to login page
-            } else if (isLoggedIn && isLoginPage) {
-                return Response.redirect(new URL('/', nextUrl.nextUrl))
-            }
+        authorized() {
+            // Allow all users — no authentication required
             return true
         },
         async session({ session, token }) {

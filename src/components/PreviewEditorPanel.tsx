@@ -81,8 +81,7 @@ export function PreviewEditorPanel() {
                     'sp-layout': 'h-full',
                     'sp-preview-container': 'h-full',
                     'sp-preview-iframe': 'h-full bg-background',
-                },
-                externalResources: ['https://cdn.tailwindcss.com'],
+                }
             }}
         >
             <PreviewContent />
@@ -211,6 +210,7 @@ function PreviewContent() {
                                 showNavigator={false}
                                 showOpenInCodeSandbox={false}
                                 showRefreshButton={false}
+                                style={{ width: '100%', height: '100%' }}
                             />
                         </div>
                     </div>

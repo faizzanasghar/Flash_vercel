@@ -32,7 +32,7 @@ export function Sidebar() {
     } = useBuilderStore();
 
     const filteredChats = useMemo(() => {
-        if (!searchQuery.trim()) return chats;
+        if (!searchQuery?.trim()) return chats;
         return chats.filter((c) =>
             c.title.toLowerCase().includes(searchQuery.toLowerCase())
         );

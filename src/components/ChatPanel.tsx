@@ -38,6 +38,7 @@ export function ChatPanel() {
         files,
         setActiveView,
         saveCurrentChat,
+        setFiles,
     } = useBuilderStore();
 
     const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -49,8 +50,9 @@ export function ChatPanel() {
         content: m.content,
     })), []); // Only on mount — currentChatId changes handle resets
 
-    const { messages, input, setInput, append, isLoading, reload, stop } = useChat({
+    const { messages, input, setInput, append, isLoading, reload, stop, setMessages: setAiMessages } = useChat({
         api: '/api/chat',
+        id: currentChatId || 'default',
         initialMessages,
         body: { files },
         onFinish: (message) => {
@@ -72,12 +74,51 @@ export function ChatPanel() {
                 setActiveFile(path);
                 return { path, content, status: 'success' };
             }
+            if (toolCall.toolName === 'load_template') {
+                const { templateId, data } = toolCall.args as { templateId: string; data: Record<string, string> };
+                try {
+                    const res = await fetch(`/api/templates?type=${templateId}`);
+                    if (!res.ok) throw new Error('Failed to fetch template');
+                    const { files: templateFiles } = await res.json();
+
+                    if (templateFiles && templateFiles['index.html']) {
+                        const newFiles = { ...templateFiles };
+                        let content = newFiles['index.html'].code;
+                        Object.keys(data).forEach((key) => {
+                            const cleanKey = key?.trim();
+                            content = content.replace(new RegExp(`{{${cleanKey}}}`, 'g'), data[key] || cleanKey);
+                        });
+                        newFiles['index.html'].code = content;
+
+                        setFiles(newFiles);
+                        setActiveFile('index.html');
+                        return { templateId, status: 'success' };
+                    }
+                    throw new Error('Invalid template data');
+                } catch (error) {
+                    console.error('Template loading error:', error);
+                    return { error: 'Failed to load template', status: 'error' };
+                }
+            }
         },
         onError: (error) => {
             console.error('Chat error:', error);
             setGenerating(false);
         },
     });
+
+    React.useEffect(() => {
+        // If store has messages but AI SDK doesn't (like right after a template loads or chat switch)
+        // or if they are wildly out of sync, force AI SDK to adopt store messages
+        if (!isLoading && storeMessages.length !== messages.length && storeMessages.length > 0) {
+            // Check if storeMessages is newer (e.g. from template load)
+            setAiMessages(storeMessages.map(m => ({
+                id: m.id,
+                role: m.role,
+                content: m.content
+            } as any)));
+        }
+    }, [currentChatId, storeMessages.length, messages.length, isLoading, setAiMessages]);
 
     // Sync AI SDK messages → Zustand store
     React.useEffect(() => {
@@ -203,7 +244,7 @@ export function ChatPanel() {
                                 {msg.toolInvocations?.map((inv) => (
                                     <div key={inv.toolCallId} className="flex items-center gap-2 mb-2 text-xs text-cyan-400/80 bg-cyan-500/10 border border-cyan-500/20 rounded-lg px-3 py-2">
                                         <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                                        <span>Generating {inv.args?.path || 'file'}...</span>
+                                        <span>{inv.toolName === 'load_template' ? `Loading ${inv.args?.templateId} template...` : `Generating ${inv.args?.path || 'file'}...`}</span>
                                     </div>
                                 ))}
                                 <div className="prose prose-invert prose-sm max-w-none prose-p:leading-relaxed prose-pre:bg-zinc-950 prose-pre:border prose-pre:border-white/10">
